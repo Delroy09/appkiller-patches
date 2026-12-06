@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T13:57:59",
-  "description": "## 1.0.0 (2026-12-06)\n\n### ✨ New Features\n\n* add dark mode and ad removal patches for App Killer ([5a069e2](https://github.com/Delroy09/appkiller-patches/commit/5a069e265c44c8da207443319f307af75ecadd92))\n* release App Killer dark mode and ad removal patches ([b8a7a33](https://github.com/Delroy09/appkiller-patches/commit/b8a7a3344c603f6bfdcb16047ef04262ddd6aa69))\n\n### 🐛 Bug Fixes\n\n* remove leftover template example patches on main ([982552b](https://github.com/Delroy09/appkiller-patches/commit/982552b035b318b9dd5341d46d782f9039df2540))",
-  "download_url": "https://github.com/Delroy09/appkiller-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-06T14:33:12",
+  "description": "## [1.0.1](https://github.com/Delroy09/appkiller-patches/compare/v1.0.0...v1.0.1) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* make ad removal fingerprints resilient across split APKs ([dfb27f2](https://github.com/Delroy09/appkiller-patches/commit/dfb27f26b606aee854533aff7313ee81ec9e41f2))",
+  "download_url": "https://github.com/Delroy09/appkiller-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
