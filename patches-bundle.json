@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T14:48:20",
-  "description": "## [1.0.2](https://github.com/Delroy09/appkiller-patches/compare/v1.0.1...v1.0.2) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* validate 4-parameter ad dispatcher dynamically without fixed parameter count ([3ad4a23](https://github.com/Delroy09/appkiller-patches/commit/3ad4a23578e7db3a0e174303de289e67aa25e56a))",
-  "download_url": "https://github.com/Delroy09/appkiller-patches/releases/download/v1.0.2/patches-1.0.2.mpp",
+  "created_at": "2026-12-06T15:06:07",
+  "description": "## [1.1.0](https://github.com/Delroy09/appkiller-patches/compare/v1.0.2...v1.1.0) (2026-12-06)\n\n### ✨ New Features\n\n* fix status bar insets, hide promos and rating prompts, and refine AMOLED theme ([c3cd14e](https://github.com/Delroy09/appkiller-patches/commit/c3cd14e9e55334ea6f6c7f1e6a961264be1b676b))",
+  "download_url": "https://github.com/Delroy09/appkiller-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.0.2"
+  "version": "1.1.0"
 }
