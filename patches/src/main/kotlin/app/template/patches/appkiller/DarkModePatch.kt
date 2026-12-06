@@ -8,6 +8,9 @@ import app.template.patches.shared.Constants.COMPATIBILITY_APP_KILLER
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
+private const val darkRamGauge = "res/drawable/dark_ram_gauge.xml"
+private const val ramGaugeProgress = "res/drawable/ram_gauge_progress.xml"
+
 private val darkModeLayouts = listOf(
     "activity_home.xml",
     "activity_help_intro.xml",
@@ -60,31 +63,57 @@ val darkModePatch = resourcePatch(
 
         val amoled = selectedTheme == "amoled"
         val baseColors = mapOf(
-            "dark_surface" to if (amoled) "#000000" else "#121212",
-            "dark_surface_elevated" to "#121212",
-            "text_primary" to "#F5F5F5",
-            "text_secondary" to "#BDBDBD",
-            "text_black" to "#F5F5F5",
+            "pure_black" to "#000000",
+            "dark_surface" to if (amoled) "#000000" else "#121413",
+            "dark_surface_elevated" to "#121413",
+            "card_surface" to "#171A18",
+            "surface_border" to "#222724",
+            "ram_track" to "#172B23",
+            "text_primary" to "#E4E7E5",
+            "text_secondary" to "#9BA39E",
+            "text_black" to "#E4E7E5",
+            "text_gray" to "#9BA39E",
+            "white" to "#E4E7E5",
+            "colorPrimary" to "#10B981",
+            "colorPrimaryDark" to "#00B875",
+            "colorAccent" to "#00B875",
+            "material_you_accent" to "#10B981",
         )
         val android12Colors = if (amoled) {
             mapOf(
+                "pure_black" to "#000000",
                 "dark_surface" to "#000000",
-                "dark_surface_elevated" to "#121212",
-                "text_primary" to "#F5F5F5",
-                "text_secondary" to "#BDBDBD",
-                "colorPrimary" to "#0CC080",
-                "colorPrimaryDark" to "#0D9461",
-                "colorAccent" to "#EB6156",
+                "dark_surface_elevated" to "#121413",
+                "card_surface" to "#171A18",
+                "surface_border" to "#222724",
+                "ram_track" to "#172B23",
+                "text_primary" to "#E4E7E5",
+                "text_secondary" to "#9BA39E",
+                "text_black" to "#E4E7E5",
+                "text_gray" to "#9BA39E",
+                "white" to "#E4E7E5",
+                "colorPrimary" to "#10B981",
+                "colorPrimaryDark" to "#00B875",
+                "colorAccent" to "#00B875",
+                "material_you_accent" to "#10B981",
             )
         } else {
             mapOf(
+                "pure_black" to "#000000",
                 "dark_surface" to "@android:color/system_neutral1_900",
                 "dark_surface_elevated" to "@android:color/system_neutral1_800",
+                "card_surface" to "@android:color/system_neutral1_800",
+                "surface_border" to "@android:color/system_neutral1_600",
+                "ram_track" to "#172B23",
                 "text_primary" to "@android:color/system_neutral1_100",
                 "text_secondary" to "@android:color/system_neutral1_300",
-                "colorPrimary" to "@android:color/system_accent1_200",
-                "colorPrimaryDark" to "@android:color/system_accent1_700",
-                "colorAccent" to "@android:color/system_accent1_200",
+                "text_black" to "@android:color/system_neutral1_100",
+                "text_gray" to "@android:color/system_neutral1_300",
+                "white" to "@android:color/system_neutral1_100",
+                "colorPrimary" to "#10B981",
+                "colorPrimaryDark" to "#00B875",
+                "colorAccent" to "#00B875",
+                "material_you_accent" to "@android:color/system_accent1_200",
             )
         }
 
@@ -92,12 +121,48 @@ val darkModePatch = resourcePatch(
         updateColors("res/values-v31/colors.xml", android12Colors)
         updateAppTheme("res/values/styles.xml")
         updateAppTheme("res/values-v31/styles.xml")
+        updateMainItemBackground()
+        createRamGaugeDrawables()
 
         darkModeLayouts.forEach { filename ->
             document("res/layout/$filename").use { layout ->
+                if (filename.startsWith("activity_")) {
+                    layout.rootContentElement().apply {
+                        setAttribute("android:background", "@color/dark_surface")
+                        setAttribute("android:fitsSystemWindows", "true")
+                    }
+                }
+
                 if (filename == "activity_launcher.xml") {
                     layout.documentElement.setAttribute("android:background", "@color/dark_surface")
                 }
+
+                if (filename == "activity_home.xml") {
+                    val header = layout.findElement { element ->
+                        element.tagName == "LinearLayout" &&
+                            element.getAttribute("android:background") == "@color/colorPrimary" &&
+                            element.getAttribute("android:layout_weight") == "1.0"
+                    } ?: throw PatchException("Could not locate the RAM header in activity_home.xml.")
+                    header.setAttribute("android:background", "@color/pure_black")
+
+                    val gauge = layout.findElement { element ->
+                        element.getAttribute("android:background") == "@drawable/ic_main_bg"
+                    } ?: throw PatchException("Could not locate the RAM gauge in activity_home.xml.")
+                    gauge.setAttribute("android:background", "@drawable/dark_ram_gauge")
+
+                    layout.findElement { element ->
+                        element.getAttribute("android:id") == "@id/rl_clean_phone" ||
+                            element.getAttribute("android:id") == "@+id/rl_clean_phone"
+                    }?.apply {
+                        setAttribute("android:visibility", "gone")
+                        setAttribute("android:layout_width", "0dp")
+                        setAttribute("android:layout_height", "0dp")
+                        setAttribute("android:layout_marginTop", "0dp")
+                        setAttribute("android:layout_marginBottom", "0dp")
+                        removeAttribute("android:onClick")
+                    } ?: throw PatchException("Could not locate the Clean My Phone card in activity_home.xml.")
+                }
+
                 layout.replaceLightColors()
             }
         }
@@ -131,8 +196,13 @@ private fun ResourcePatchContext.updateAppTheme(path: String) {
             "android:background" to "@color/transparent",
             "android:textColorPrimary" to "@color/text_primary",
             "android:textColorSecondary" to "@color/text_secondary",
+            "android:statusBarColor" to "@color/pure_black",
+            "android:navigationBarColor" to "@color/pure_black",
+            "android:windowLightStatusBar" to "false",
+            "android:windowLightNavigationBar" to "false",
             "colorAccent" to "@color/colorAccent",
             "colorControlNormal" to "@color/colorPrimary",
+            "colorControlActivated" to "@color/material_you_accent",
             "colorPrimary" to "@color/colorPrimary",
             "colorPrimaryDark" to "@color/colorPrimaryDark",
             "windowActionBar" to "false",
@@ -141,6 +211,60 @@ private fun ResourcePatchContext.updateAppTheme(path: String) {
             appTheme.upsertStyleItem(name, value)
         }
     }
+}
+
+private fun ResourcePatchContext.updateMainItemBackground() {
+    document("res/drawable/bg_main_item.xml").use { background ->
+        val shape = background.getElementsByTagName("shape").item(0) as? Element
+            ?: throw PatchException("Could not locate the main action card shape.")
+        val solid = shape.getElementsByTagName("solid").item(0) as? Element
+            ?: background.createElement("solid").also { shape.insertBefore(it, shape.firstChild) }
+        solid.setAttribute("android:color", "@color/card_surface")
+
+        val stroke = shape.getElementsByTagName("stroke").item(0) as? Element
+            ?: throw PatchException("Could not locate the main action card border.")
+        stroke.setAttribute("android:color", "@color/surface_border")
+    }
+}
+
+private fun ResourcePatchContext.createRamGaugeDrawables() {
+    get(ramGaugeProgress, copy = false).writeText(
+        """
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="220dp"
+            android:height="220dp"
+            android:viewportWidth="220"
+            android:viewportHeight="220">
+            <path
+                android:fillColor="@android:color/transparent"
+                android:pathData="M110,10 A100,100 0 1,1 10,110"
+                android:strokeColor="@color/colorPrimary"
+                android:strokeLineCap="round"
+                android:strokeWidth="8" />
+        </vector>
+        """.trimIndent(),
+    )
+    get(darkRamGauge, copy = false).writeText(
+        """
+        <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="@color/ram_track" />
+                </shape>
+            </item>
+            <item android:drawable="@drawable/ram_gauge_progress" />
+            <item
+                android:bottom="14dp"
+                android:left="14dp"
+                android:right="14dp"
+                android:top="14dp">
+                <shape android:shape="oval">
+                    <solid android:color="@color/pure_black" />
+                </shape>
+            </item>
+        </layer-list>
+        """.trimIndent(),
+    )
 }
 
 private fun ResourcePatchContext.ensureValuesFile(path: String) {
@@ -167,6 +291,21 @@ private fun Document.findNamedElement(tagName: String, name: String): Element? {
         if (element.getAttribute("name") == name) return element
     }
     return null
+}
+
+private fun Document.findElement(predicate: (Element) -> Boolean): Element? {
+    val elements = getElementsByTagName("*")
+    for (index in 0 until elements.length) {
+        val element = elements.item(index) as? Element ?: continue
+        if (predicate(element)) return element
+    }
+    return null
+}
+
+private fun Document.rootContentElement(): Element {
+    if (documentElement.hasAttribute("android:layout_width")) return documentElement
+    return findElement { it.hasAttribute("android:layout_width") }
+        ?: throw PatchException("Could not locate an activity layout root.")
 }
 
 private fun Element.upsertStyleItem(name: String, value: String) {
@@ -197,26 +336,46 @@ private fun Document.replaceLightColors() {
             val name = attribute.nodeName
 
             if (value.equals("@color/text_black", ignoreCase = true) ||
-                (name.contains("textColor", ignoreCase = true) &&
-                    value.equals("#242424", ignoreCase = true))
+                (name.contains("textColor", ignoreCase = true) && value.isDarkTextColor())
             ) {
                 element.setAttribute(name, "@color/text_primary")
-            } else if (value.isWhiteColor()) {
+            } else if (value.isLightColor()) {
                 element.setAttribute(name, name.darkColorForAttribute())
             }
         }
     }
 }
 
-private fun String.isWhiteColor() = equals("@color/white", ignoreCase = true) ||
-    equals("@android:color/white", ignoreCase = true) ||
-    equals("#fff", ignoreCase = true) ||
-    equals("#ffffff", ignoreCase = true) ||
-    equals("#ffffffff", ignoreCase = true)
+private fun String.isLightColor(): Boolean {
+    if (equals("@color/white", ignoreCase = true) ||
+        equals("@android:color/white", ignoreCase = true)
+    ) {
+        return true
+    }
+
+    val hex = removePrefix("#")
+    if (hex.length !in setOf(3, 6, 8)) return false
+    val expanded = if (hex.length == 3) {
+        hex.map { "$it$it" }.joinToString("")
+    } else {
+        hex
+    }
+    val parsed = expanded.toLongOrNull(16) ?: return false
+    val rgb = if (expanded.length == 8) parsed and 0x00ffffff else parsed
+    val red = ((rgb shr 16) and 0xff).toInt()
+    val green = ((rgb shr 8) and 0xff).toInt()
+    val blue = (rgb and 0xff).toInt()
+    return red >= 230 && green >= 230 && blue >= 230
+}
+
+private fun String.isDarkTextColor(): Boolean =
+    equals("@android:color/black", ignoreCase = true) ||
+        matches(Regex("#(?:000|000000|ff000000|242424|333333)", RegexOption.IGNORE_CASE))
 
 private fun String.darkColorForAttribute(): String = when {
     contains("textColor", ignoreCase = true) -> "@color/text_primary"
     contains("tint", ignoreCase = true) -> "@color/colorPrimary"
-    equals("app:cardBackgroundColor", ignoreCase = true) -> "@color/dark_surface_elevated"
+    equals("app:cardBackgroundColor", ignoreCase = true) -> "@color/card_surface"
+    contains("background", ignoreCase = true) -> "@color/dark_surface_elevated"
     else -> "@color/dark_surface"
 }

@@ -8,6 +8,8 @@ import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.string
 import app.template.patches.shared.Constants.COMPATIBILITY_APP_KILLER
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private val removeAdsResourcePatch = resourcePatch(default = false) {
     compatibleWith(COMPATIBILITY_APP_KILLER)
@@ -20,6 +22,15 @@ private val removeAdsResourcePatch = resourcePatch(default = false) {
                 container.setAttribute("android:layout_width", "0dp")
                 container.setAttribute("android:layout_height", "0dp")
             }
+        }
+
+        document("res/menu/toolbar_home.xml").use { menu ->
+            val rateItem = menu.getElementsByTagName("item").let { items ->
+                (0 until items.length)
+                    .mapNotNull { items.item(it) as? org.w3c.dom.Element }
+                    .firstOrNull { it.getAttribute("android:id") == "@id/menu_rate_us" }
+            } ?: throw IllegalStateException("Required toolbar menu item @id/menu_rate_us was not found.")
+            rateItem.setAttribute("android:visible", "false")
         }
 
         listOf(
@@ -38,7 +49,7 @@ private val removeAdsResourcePatch = resourcePatch(default = false) {
 @Suppress("unused")
 val removeAdsPatch = bytecodePatch(
     name = "Strip all ads",
-    description = "Disables App Killer ad initialization, loading, and display.",
+    description = "Disables App Killer ads, cross-promotion, and upgrade and rating prompts.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_APP_KILLER)
@@ -54,8 +65,26 @@ val removeAdsPatch = bytecodePatch(
         ).forEach { fingerprint ->
             fingerprint.method.addInstructions(0, "return-void")
         }
+
+        cleanPhoneClickFingerprint.method.addInstructions(0, "return-void")
+        cleanPromoUpdaterFingerprint.method.addInstructions(0, "return-void")
+        premiumDialogFingerprint.method.addInstructions(0, "return-void")
+
+        val menuMethod = homeMenuFingerprint.method
+        val inflateIndex = menuMethod.implementation?.instructions?.indexOfFirst { instruction ->
+            val reference = (instruction as? ReferenceInstruction)?.reference
+            reference is MethodReference &&
+                reference.definingClass == "Landroid/view/MenuInflater;" &&
+                reference.name == "inflate"
+        } ?: -1
+        check(inflateIndex >= 0) {
+            "Could not locate toolbar menu inflation in MainA.onCreateOptionsMenu."
+        }
+        menuMethod.addInstructions(inflateIndex + 1, "const/4 v0, 0x1\nreturn v0")
     }
 }
+
+private const val mainActivity = "Lcom/killapps/closeapps/closerunningapps/main/MainA;"
 
 private val mobileAdsInitializeFingerprint = Fingerprint(
     definingClass = "Lcom/google/android/gms/ads/MobileAds;",
@@ -146,6 +175,64 @@ private val interstitialLoaderFingerprints = listOf(
         ),
     )
 }
+
+private val cleanPhoneClickFingerprint = Fingerprint(
+    definingClass = mainActivity,
+    name = "onCleanPhoneClick",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private val cleanPromoUpdaterFingerprint = Fingerprint(
+    definingClass = mainActivity,
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        string("com.cleanmyphone.cleanmyandroid.freeupspace"),
+        methodCall(
+            definingClass = "Landroid/view/View;",
+            name = "setVisibility",
+        ),
+        methodCall(
+            definingClass = "Landroid/content/pm/PackageManager;",
+            name = "getLaunchIntentForPackage",
+        ),
+    ),
+)
+
+private val premiumDialogFingerprint = Fingerprint(
+    definingClass = mainActivity,
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        string("close_apps_premium"),
+        methodCall(
+            definingClass = "Lcom/android/billingclient/api/ProductDetails;",
+            name = "getOneTimePurchaseOfferDetails",
+        ),
+        methodCall(
+            definingClass = "Landroid/app/Dialog;",
+            name = "show",
+        ),
+    ),
+)
+
+private val homeMenuFingerprint = Fingerprint(
+    definingClass = mainActivity,
+    name = "onCreateOptionsMenu",
+    returnType = "Z",
+    parameters = listOf("Landroid/view/Menu;"),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        methodCall(
+            definingClass = "Landroid/view/MenuInflater;",
+            name = "inflate",
+        ),
+    ),
+)
 
 private fun org.w3c.dom.Document.findViewByAndroidId(id: String): org.w3c.dom.Element {
     val elements = getElementsByTagName("*")
