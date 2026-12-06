@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/Delroy09/appkiller-patches/compare/v1.1.1...v1.2.0) (2026-12-06)
+
+### ✨ New Features
+
+* optimize startup and suppress feedback prompts ([195d6c0](https://github.com/Delroy09/appkiller-patches/commit/195d6c0394cf19d39f5a3883e9400b263f50e193))
+
 ## [1.1.1](https://github.com/Delroy09/appkiller-patches/compare/v1.1.0...v1.1.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
