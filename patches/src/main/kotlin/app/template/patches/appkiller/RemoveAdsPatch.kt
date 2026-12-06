@@ -78,13 +78,14 @@ private val mobileAdsInitializeWithCallbackFingerprint = Fingerprint(
 
 private val bannerAndNativeAdLoaderFingerprint = Fingerprint(
     returnType = "V",
-    parameters = listOf(
-        "Landroid/app/Activity;",
-        "Landroid/widget/FrameLayout;",
-        "Ljava/lang/String;",
-    ),
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-    custom = { method, _ -> method.parameters.size == 4 },
+    custom = { method, _ ->
+        method.parameterTypes.size == 4 &&
+            method.parameterTypes[0].toString() == "Landroid/app/Activity;" &&
+            method.parameterTypes[1].toString() == "Landroid/widget/FrameLayout;" &&
+            method.parameterTypes[2].toString() == "Ljava/lang/String;" &&
+            method.parameterTypes[3].toString().startsWith("L")
+    },
     filters = listOf(
         methodCall(
             definingClass = "Landroid/text/TextUtils;",
