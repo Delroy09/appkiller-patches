@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/Delroy09/appkiller-patches/compare/v1.0.1...v1.0.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* validate 4-parameter ad dispatcher dynamically without fixed parameter count ([3ad4a23](https://github.com/Delroy09/appkiller-patches/commit/3ad4a23578e7db3a0e174303de289e67aa25e56a))
+
 ## [1.0.1](https://github.com/Delroy09/appkiller-patches/compare/v1.0.0...v1.0.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
