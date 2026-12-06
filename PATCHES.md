@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.2** (`main`) · **2 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0** (`main`) · **2 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -11,6 +11,6 @@
 | Patch | Details |
 |---|---|
 | **Dark mode &amp; Material You** | Applies a dark theme with dynamic Android 12+ colors or AMOLED surfaces.<br><sub>Options: Theme mode</sub> |
-| **Strip all ads** | Disables App Killer ad initialization, loading, and display. |
+| **Strip all ads** | Disables App Killer ads, cross-promotion, and upgrade and rating prompts. |
 
 ---

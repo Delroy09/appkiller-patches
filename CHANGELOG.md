@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/Delroy09/appkiller-patches/compare/v1.0.2...v1.1.0) (2026-12-06)
+
+### ✨ New Features
+
+* fix status bar insets, hide promos and rating prompts, and refine AMOLED theme ([c3cd14e](https://github.com/Delroy09/appkiller-patches/commit/c3cd14e9e55334ea6f6c7f1e6a961264be1b676b))
+
 ## [1.0.2](https://github.com/Delroy09/appkiller-patches/compare/v1.0.1...v1.0.2) (2026-12-06)
 
 ### 🐛 Bug Fixes

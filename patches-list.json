@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "patches": [
     {
       "name": "Dark mode & Material You",
@@ -51,7 +51,7 @@
     },
     {
       "name": "Strip all ads",
-      "description": "Disables App Killer ad initialization, loading, and display.",
+      "description": "Disables App Killer ads, cross-promotion, and upgrade and rating prompts.",
       "default": true,
       "category": null,
       "compatiblePackages": [
