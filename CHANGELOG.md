@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/Delroy09/appkiller-patches/compare/v1.1.1...v1.2.0) (2026-12-06)
+
+### ✨ New Features
+
+* suppress rating prompt triggers and speed up splash startup ([2509d2b](https://github.com/Delroy09/appkiller-patches/commit/2509d2b839279929969ce86e604fcb600bc309ce))
+
 ## [1.1.1](https://github.com/Delroy09/appkiller-patches/compare/v1.1.0...v1.1.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
