@@ -2,9 +2,12 @@ package app.template.patches.appkiller
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.string
 import app.template.patches.shared.Constants.COMPATIBILITY_APP_KILLER
+import com.android.tools.smali.dexlib2.AccessFlags
 
 private val removeAdsResourcePatch = resourcePatch(default = false) {
     compatibleWith(COMPATIBILITY_APP_KILLER)
@@ -47,27 +50,9 @@ val removeAdsPatch = bytecodePatch(
             mobileAdsInitializeWithCallbackFingerprint,
             bannerAndNativeAdLoaderFingerprint,
             nativeAdRequestFingerprint,
-            ba0InterstitialLoaderFingerprint,
-            ca0InterstitialLoaderFingerprint,
-            da0InterstitialLoaderFingerprint,
-            ea0InterstitialLoaderFingerprint,
-            fa0InterstitialLoaderFingerprint,
+            *interstitialLoaderFingerprints.toTypedArray(),
         ).forEach { fingerprint ->
             fingerprint.method.addInstructions(0, "return-void")
-        }
-
-        listOf(
-            mainInterstitialDisplayFingerprint,
-            activityInterstitialDisplayFingerprint,
-        ).forEach { fingerprint ->
-            fingerprint.method.addInstructions(
-                0,
-                """
-                    const/4 v0, 0x0
-                    invoke-interface {p2, v0}, Ldefpackage/t4;->a(Z)V
-                    return-void
-                """.trimIndent(),
-            )
         }
     }
 }
@@ -77,7 +62,7 @@ private val mobileAdsInitializeFingerprint = Fingerprint(
     name = "initialize",
     returnType = "V",
     parameters = listOf("Landroid/content/Context;"),
-    isStatic = true,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
 )
 
 private val mobileAdsInitializeWithCallbackFingerprint = Fingerprint(
@@ -88,88 +73,78 @@ private val mobileAdsInitializeWithCallbackFingerprint = Fingerprint(
         "Landroid/content/Context;",
         "Lcom/google/android/gms/ads/initialization/OnInitializationCompleteListener;",
     ),
-    isStatic = true,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
 )
 
 private val bannerAndNativeAdLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ql;",
-    name = "g",
     returnType = "V",
     parameters = listOf(
         "Landroid/app/Activity;",
         "Landroid/widget/FrameLayout;",
         "Ljava/lang/String;",
-        "Ldefpackage/ir0;",
     ),
-    isStatic = true,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    custom = { method, _ -> method.parameters.size == 4 },
+    filters = listOf(
+        methodCall(
+            definingClass = "Landroid/text/TextUtils;",
+            name = "isEmpty",
+        ),
+        methodCall(
+            definingClass = "Ljava/util/ArrayList;",
+            name = "get",
+        ),
+        methodCall(
+            definingClass = "Ljava/lang/String;",
+            name = "equals",
+        ),
+    ),
 )
 
 private val nativeAdRequestFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/bo1;",
-    name = "a",
     returnType = "V",
     parameters = emptyList(),
-    isStatic = false,
-)
-
-private val ba0InterstitialLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ba0;",
-    name = "c",
-    returnType = "V",
-    parameters = emptyList(),
-    isStatic = false,
-)
-
-private val ca0InterstitialLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ca0;",
-    name = "c",
-    returnType = "V",
-    parameters = emptyList(),
-    isStatic = false,
-)
-
-private val da0InterstitialLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/da0;",
-    name = "c",
-    returnType = "V",
-    parameters = emptyList(),
-    isStatic = false,
-)
-
-private val ea0InterstitialLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ea0;",
-    name = "b",
-    returnType = "V",
-    parameters = emptyList(),
-    isStatic = false,
-)
-
-private val fa0InterstitialLoaderFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/fa0;",
-    name = "b",
-    returnType = "V",
-    parameters = emptyList(),
-    isStatic = false,
-)
-
-private val mainInterstitialDisplayFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ql;",
-    name = "a",
-    returnType = "V",
-    parameters = listOf(
-        "Lcom/killapps/closeapps/closerunningapps/main/BaseA;",
-        "Ldefpackage/t4;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/google/android/gms/ads/AdLoader\$Builder;",
+            name = "forNativeAd",
+        ),
+        methodCall(
+            definingClass = "Lcom/google/android/gms/ads/AdLoader\$Builder;",
+            name = "withNativeAdOptions",
+        ),
+        methodCall(
+            definingClass = "Lcom/google/android/gms/ads/AdLoader\$Builder;",
+            name = "withAdListener",
+        ),
+        methodCall(
+            definingClass = "Lcom/google/android/gms/ads/AdLoader;",
+            name = "loadAd",
+        ),
     ),
-    isStatic = false,
 )
 
-private val activityInterstitialDisplayFingerprint = Fingerprint(
-    definingClass = "Ldefpackage/ql;",
-    name = "b",
-    returnType = "V",
-    parameters = listOf("Landroid/app/Activity;", "Ldefpackage/t4;"),
-    isStatic = false,
-)
+private val interstitialLoaderFingerprints = listOf(
+    "ca-app-pub-8364346218942106/3337780982",
+    "ca-app-pub-8364346218942106/5633585881",
+    "ca-app-pub-8364346218942106/8259749224",
+    "ca-app-pub-8364346218942106/3853636367",
+    "ca-app-pub-8364346218942106/7293671008",
+).map { adUnitId ->
+    Fingerprint(
+        returnType = "V",
+        parameters = emptyList(),
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        filters = listOf(
+            string(adUnitId),
+            methodCall(
+                definingClass = "Lcom/google/android/gms/ads/interstitial/InterstitialAd;",
+                name = "load",
+            ),
+        ),
+    )
+}
 
 private fun org.w3c.dom.Document.findViewByAndroidId(id: String): org.w3c.dom.Element {
     val elements = getElementsByTagName("*")
