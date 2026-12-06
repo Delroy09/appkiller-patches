@@ -20,7 +20,7 @@ patches {
         author = "Delroy09"
         contact = "https://github.com/Delroy09"
         website = "https://github.com/Delroy09/appkiller-patches"
-        license = "Apache-2.0"
+        license = "GPLv3"
     }
 }
 
