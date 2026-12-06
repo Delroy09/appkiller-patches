@@ -1,21 +1,43 @@
 # AppKiller Patches
 
-<a href="https://morphe.software/add-source?github=Delroy09%2Fappkiller-patches">
-  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
-</a>
+[![Add to Morphe](.github/assets/add-to-morphe.svg)](https://morphe.software/add-source?github=Delroy09%2Fappkiller-patches)
 
-Morphe patches for App Killer (`com.killapps.closeapps.closerunningapps`), tested with version
-`1.0.63`.
+An independent collection of [Morphe](https://morphe.software/) patches for App Killer
+(`com.killapps.closeapps.closerunningapps`), targeting version `1.0.63`.
 
 ## Patches
 
-- **Strip all ads** — disables ad initialization, loading, and display, and removes ad container space.
-- **Dark mode & Material You** — switches the app to a dark theme with Android 12+ dynamic colors
-  or a pure-black AMOLED option.
+- **Strip all ads** — disables ad initialization and loading, hides ad containers, and removes
+  selected in-app cross-promotion and rating prompts.
+- **Dark mode & Material You** — offers Android 12+ dynamic colors or an AMOLED dark theme.
 
-Add this repository to Morphe Manager using the badge above or this source URL:
-`https://github.com/Delroy09/appkiller-patches`.
+The dark theme patch has a `themeMode` option:
+
+| Choice | Value |
+| --- | --- |
+| Material You (Dynamic) | `material_you` |
+| AMOLED Dark | `amoled` |
+
+## Add to Morphe
+
+Use the badge above, or add this repository as a source in Morphe Manager:
+
+`https://github.com/Delroy09/appkiller-patches`
+
+## Notice
+
+This is an independent, community-made project. It is not affiliated with, authorized by, or
+endorsed by App Killer's developer or Morphe. App Killer, Morphe, and related names and marks
+belong to their respective owners.
+
+This repository provides patch definitions; it does not provide or redistribute the App Killer
+application. Use patches only with software you are entitled to use, and check applicable laws
+and the software's terms before modifying or redistributing anything. Compatibility may vary by
+app version and device. This notice is informational and is not legal advice or a guarantee of
+legal compliance.
 
 ## License
 
-Licensed under the [GNU General Public License v3.0](LICENSE).
+The original code in this repository is licensed under the
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and other notices. This license
+does not grant rights to the App Killer application, its branding, or third-party components.
