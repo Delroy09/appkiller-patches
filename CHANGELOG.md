@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/Delroy09/appkiller-patches/compare/v1.1.0...v1.1.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* relax MainA fingerprint constraints and add Patcher integration test ([5def765](https://github.com/Delroy09/appkiller-patches/commit/5def7655c5d467bf1a68a98852186bd4c0a5dacf))
+
 ## [1.1.0](https://github.com/Delroy09/appkiller-patches/compare/v1.0.2...v1.1.0) (2026-12-06)
 
 ### ✨ New Features
