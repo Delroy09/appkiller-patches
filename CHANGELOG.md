@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/Delroy09/appkiller-patches/compare/v1.0.0...v1.0.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* make ad removal fingerprints resilient across split APKs ([dfb27f2](https://github.com/Delroy09/appkiller-patches/commit/dfb27f26b606aee854533aff7313ee81ec9e41f2))
+
 ## 1.0.0 (2026-12-06)
 
 ### ✨ New Features
