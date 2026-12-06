@@ -7,7 +7,6 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.string
 import app.template.patches.shared.Constants.COMPATIBILITY_APP_KILLER
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -91,7 +90,6 @@ private val mobileAdsInitializeFingerprint = Fingerprint(
     name = "initialize",
     returnType = "V",
     parameters = listOf("Landroid/content/Context;"),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
 )
 
 private val mobileAdsInitializeWithCallbackFingerprint = Fingerprint(
@@ -102,12 +100,10 @@ private val mobileAdsInitializeWithCallbackFingerprint = Fingerprint(
         "Landroid/content/Context;",
         "Lcom/google/android/gms/ads/initialization/OnInitializationCompleteListener;",
     ),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
 )
 
 private val bannerAndNativeAdLoaderFingerprint = Fingerprint(
     returnType = "V",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     custom = { method, _ ->
         method.parameterTypes.size == 4 &&
             method.parameterTypes[0].toString() == "Landroid/app/Activity;" &&
@@ -134,7 +130,6 @@ private val bannerAndNativeAdLoaderFingerprint = Fingerprint(
 private val nativeAdRequestFingerprint = Fingerprint(
     returnType = "V",
     parameters = emptyList(),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     filters = listOf(
         methodCall(
             definingClass = "Lcom/google/android/gms/ads/AdLoader\$Builder;",
@@ -165,7 +160,6 @@ private val interstitialLoaderFingerprints = listOf(
     Fingerprint(
         returnType = "V",
         parameters = emptyList(),
-        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
         filters = listOf(
             string(adUnitId),
             methodCall(
@@ -181,42 +175,22 @@ private val cleanPhoneClickFingerprint = Fingerprint(
     name = "onCleanPhoneClick",
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
-    accessFlags = listOf(AccessFlags.PUBLIC),
 )
 
 private val cleanPromoUpdaterFingerprint = Fingerprint(
-    definingClass = mainActivity,
     returnType = "V",
-    parameters = emptyList(),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     filters = listOf(
         string("com.cleanmyphone.cleanmyandroid.freeupspace"),
-        methodCall(
-            definingClass = "Landroid/view/View;",
-            name = "setVisibility",
-        ),
-        methodCall(
-            definingClass = "Landroid/content/pm/PackageManager;",
-            name = "getLaunchIntentForPackage",
-        ),
+        string("pro_num"),
     ),
 )
 
 private val premiumDialogFingerprint = Fingerprint(
     definingClass = mainActivity,
     returnType = "V",
-    parameters = emptyList(),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     filters = listOf(
         string("close_apps_premium"),
-        methodCall(
-            definingClass = "Lcom/android/billingclient/api/ProductDetails;",
-            name = "getOneTimePurchaseOfferDetails",
-        ),
-        methodCall(
-            definingClass = "Landroid/app/Dialog;",
-            name = "show",
-        ),
+        string("close_apps_pro"),
     ),
 )
 
@@ -225,7 +199,6 @@ private val homeMenuFingerprint = Fingerprint(
     name = "onCreateOptionsMenu",
     returnType = "Z",
     parameters = listOf("Landroid/view/Menu;"),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     filters = listOf(
         methodCall(
             definingClass = "Landroid/view/MenuInflater;",
